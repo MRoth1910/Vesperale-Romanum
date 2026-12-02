@@ -1,7 +1,7 @@
 %%%%%%%%%%%%%%% STANDARD PACKAGES %%%%%%%%%%%%%%%
 
 %% much is based on the work of Matthias Bry (hereafter Matthias or MB) for the Nocturnale Romanum project. https://github.com/Nocturnale-Romanum/nocturnale-romanum
-%% for personal reasons, the commands are a mix of French and English names. Feel free to choose one or the other if you make use of them. This file is subject to change.
+%% for personal reasons, the commands are a mix of French and English names. 
 
 %%%%%%%%%%%%%%% INDICES %%%%%%%%%%%%%%%
 
@@ -19,14 +19,15 @@
 %% This is the format of the 1912 Antiphonale Romanum
 %\usepackage[paperwidth=160mm, paperheight=240mm]{geometry}
 
+\usepackage[autocompile]{gregoriotex}
 \usepackage{fontspec}
-\usepackage[english,french,ecclesiasticlatin.usej,activeacute]{babel}
-\babelprovide[hyphenrules=latin]{ecclesiasticlatin}
+\usepackage[english,french,ecclesiasticallatin.usej,activeacute]{babel}
+\babelprovide[hyphenrules=latin]{ecclesiasticallatin}
 
 % ---- Patterns (LuaTeX only) -------------------------------------------
 % N.B. a pattern replaces any existing one with the same letters
 % ("Renew pattern" in the log); TeX takes the max digit at each position.
-\babelpatterns[ecclesiasticlatin]{
+\babelpatterns[ecclesiasticallatin]{
   5mn  m6n
   5ct  c6t
   5pt  p6t
@@ -38,14 +39,14 @@
 }
 
 % ---- Hyphenmins: forbids isolated single-letter vowels ----------------
-\addto\extrasecclesiasticlatin{\lefthyphenmin=2 \righthyphenmin=2 }
+\addto\extrasecclesiasticallatin{\lefthyphenmin=2 \righthyphenmin=2 }
 
 % ---- One-offs ----------------------------------------------------------
-\babelhyphenation[ecclesiasticlatin]{pro-pter}
-\babelhyphenation[ecclesiasticlatin]{sic-ut}\usepackage{xspace}%% better to use {} after certain macros (or even within definitions) 
+\babelhyphenation[ecclesiasticallatin]{pro-pter}
+\babelhyphenation[ecclesiasticallatin]{sic-ut}\usepackage{xspace}%% better to use {} after certain macros (or even within definitions) 
      \usepackage{multicol}
 \usepackage{paracol}
-%\footnotelayout{m} %% this allows merged footnote if text is in parallel columns (mostly translations)
+\footnotelayout{m} %% this allows merged footnote if text is in parallel columns (mostly translations)
 \usepackage{emptypage} %% The emptypage package prevents page numbers and
 % headings from appearing on empty pages.
 \usepackage[savepos]{zref}
@@ -54,7 +55,7 @@
 \usepackage{needspace} %%pour réserver de l'espace en bas de page ; ça évite des séparations entre les titres et la partition ou le texte qui les suivent. %%mais  ça génère des problèmes lorsque il faut 2 ou 3 titres l'un après l'autre (date ou jour, nom d'une fête, rang liturgique, office célébré… 
 \usepackage[compact]{titlesec}
 \usepackage{xcolor}
-%\usepackage{xstring}
+tring}
 \usepackage{enumitem}%% psalm textes are in list format modified via this package
 \usepackage{expl3}
 \usepackage{etoolbox}
@@ -64,7 +65,7 @@
 \usepackage{refcount}
 \usepackage{graphicx}
 
-%%%%%%%%%%%%%%% HYPHENATION AND TYPOGRAPHICAL CONVENTIONS %%%%%%%%%%%%%%
+%%%%%%%%%%%%%%% BABEL LATIN HYPHENATION CHANGES %%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%% GEOMETRY %%%%%%%%%%%%%%%
 \geometry{bindingoffset=5mm,
@@ -93,6 +94,7 @@ headsep=3mm,
 
 \usepackage[autocompile]{gregoriotex}
 
+%%%%%%%%%%%%%%% GREGORIO CONFIG %%%%%%%%%%%%%%%
 %% sets * and † to font called via fontspec
 \def\GreStar{*}
 \def\GreDagger{†}
@@ -106,11 +108,9 @@ headsep=3mm,
 %% any chant using gregorioscore in some way will need alteration to account for indexing chant name, psalms etc.
 
  %% default should be 40, if not using, annotations need to be turned off in gabc. For the first antiphon of the office, Gospel canticle etc. (initial is both to refer to first and the large illustrated initial, used sometimes with an annotation, cf. Christus factus est of Tenebrae in the ritus monasticus. However, 
-  \NewDocumentCommand{\initialscore}{m}{%
+     \NewDocumentCommand{\initialscore}{m}{%
       \grechangedim{initialraise}{0.5cm}{scalable}%
-%  \greannotation{#1}%
    \grechangestyle{initial}{\fontspec{EB Garamond Initials}\fontsize{45}{45}\selectfont}%
-%% \gregorioscore{partitions/#2}
   \gregorioscore{partitions/#1}
    \grechangedim{initialraise}{0cm}{scalable}}
    
@@ -288,10 +288,15 @@ headsep=3mm,
 {scalable}%
 }
 
-% \NewDocumentCommand{\MagAnnotation}{}{%
-% \grechangedim{annotationseparation}{-0.01cm}{fixed}%
-% } %% pour les antiennes où le chiffre convient mieux aux miniscules (parfois 1, 2, 4, 7…) ; il n'est pas nécessaire pour 6 ou 8.
-%%\gresetheadercapture{annotation}{greannotation}{string}
+
+
+%% Special characters, for in-score use (<sp>V/ R/ A/ +</sp>)
+
+\gresetspecial{V/}{{\fontspec[Scale=\customscale]{EB Garamond}℣.~}}
+\gresetspecial{R/}{{\fontspec[Scale=\customscale]{EB Garamond}℟.~}}
+\gresetspecial{+}{{\fontspec[Scale=\customscale]{EB Garamond}†~}}
+\gresetspecial{*}{\gresixstar}
+\gresetspecial{cross}{\cc}
 
 %% A-bove L-ines T-ext shall be italicized and in a smaller font
 \grechangestyle{abovelinestext}{\itshape\fontsize{8}{10}\selectfont}
@@ -345,8 +350,7 @@ Ligatures=Rare,
 Numbers=Proportional,
 Numbers=OldStyle]
 
-%% all \kern numbers are based on this and should be removed/adjusted if this font is abandoned.
-%% as of 5.17.2024 \kern, although more semantic, is being replaced systematically with \hspace to better respect LaTeX format
+
 
 \newfontfamily\symbolfont{liturgy}
   %% text must be written {\symbolfont{+}} or called via a command but may conflict as + is † in gabc. Cross should be \small or even \footnotesize. Font also supports V & R for verse/response, but EB Garamond contains appropriate matching glyphs.
@@ -378,6 +382,11 @@ Numbers=OldStyle]
 
 %% macro to print Alleluia for versicles.
 \NewDocumentCommand{\tpalleluia}{}{(\textit{T.P.} Allelúia.)}
+%% macro to print Alleluia for versicles in English
+\NewDocumentCommand{\tpalleluiaen}{}{(\textit{P.T.} Alleluia.)}
+%%in French
+\NewDocumentCommand{\tpalleluiafr}{}{(\textit{T.P.} Alléluia.)}
+
 
 \newcommand{\specialcharhsep}{3pt} % space after invoking R/ or V/ or A/ outside rubrics from Matthias with value of 3mm
 %%3mm – note unit— is value from MB; changed to pt
@@ -409,13 +418,7 @@ Numbers=OldStyle]
 %%  can replace <+> with <U+2720> (see above) if a suitable font is found (or EB Garamond font is fixed); command will be useful in lieu of typing the Unicode.
 %% use <v> tag to insert into a gabc score (usually for the faithful or for blessings, e.g. the font.
 
-%% Same special characters, for in-score use (<sp>V/ R/ A/ +</sp>)
 
-\gresetspecial{V/}{{\fontspec[Scale=\customscale]{EB Garamond}℣.~}}
-\gresetspecial{R/}{{\fontspec[Scale=\customscale]{EB Garamond}℟.~}}
-\gresetspecial{+}{{\fontspec[Scale=\customscale]{EB Garamond}†~}}
-\gresetspecial{*}{\gresixstar}
-\gresetspecial{cross}{\cc}
 
 %% Same special characters, for use in rubrics (no added space will keep symbol together with incipit)
 %% no scale included
@@ -483,7 +486,7 @@ Numbers=OldStyle]
 %  \ifnum\prevgraf<2 \vspace{\baselineskip}\fi
 %}
 
-%%this value seems more balanced with this font than the definition provided in the ecclesiasticlatin documentation.
+%%this value seems more balanced with this font than the definition provided in the ecclesiasticallatin documentation.
 
 %typesets a horizontal rule like on the page with the prayers before and after the office.
 %%If you're using color at all in your document, you might want to either force \myrule to use black or make it customizable. (from u/Independent-Comb-257 on Reddit)
@@ -531,7 +534,7 @@ Numbers=OldStyle]
        \input{psaumes/#1}
     \end{enumerate}}
     
-    %%same as above but for the printing of the Magnificat since it always has 2 chant verses. (As of 5.17.2024) it seems more reasonable to do this unless there is an even better way to do so  to avoid 4 arguments per invocation of \psalmus, siince that 3rd argument will just about always be {2}.
+    %%same as above but for the printing of the Magnificat since it always has 2 chant verses. (As of 5.17.2024) it seems more reasonable to do this unless there is an even better way to do so  to avoid 4 arguments per invocation of \psalmus,  that 3rd argument will just about always be {2}.
     
 %%  the problem is that this repeats a bunch in the Magnificat section and that the Nunc Dimittis sometimes begins on 3.
     \NewDocumentCommand{\magnificattexte}{m}{%
@@ -698,9 +701,9 @@ Numbers=OldStyle]
 %%need section titleformat more appropriate for weekdays of psalter and minor feasts 
 % See https://tex.stackexchange.com/questions/623797/multiple-section-styles-in-same-document.
 
-\addto\captionsecclesiasticlatin{\renewcommand\contentsname{\centerline{INDEX GENERALIS.}}}
+\addto\captionsecclesiasticallatin{\renewcommand\contentsname{\centerline{INDEX GENERALIS.}}}
 
-%this command still needs work and is basically deprecated
+%this command should only be used if the header need not change: it's not the right way to do it
 \NewDocumentCommand{\header}{m}{\setheaders{{\scshape\addfontfeature{LetterSpace=5.0}#1}}{{\scshape\addfontfeature{LetterSpace=5.0} #1}}}
 
 \NewDocumentCommand{\smalltitle}{m}{%
@@ -1253,9 +1256,7 @@ Pater noster, Ave María, \& Credo.%
 
 %%%%%%%SPACING%%
 
-%\NewDocumentCommand{\baselineskipvspace}{m}{%
-%\vspace{#1\baselineskip}%
-%}
+
 
 %%does this count as a magic number?
 
@@ -1364,17 +1365,21 @@ Pater noster, Ave María, \& Credo.%
   {\begin{otherlanguage*}{english}}
   {\par\end{otherlanguage*}}
   
-  \NewDocumentEnvironment{frpars}{}
-  {\begin{otherlanguage*}{french}}
+\makeatletter
+\NewDocumentEnvironment{frpars}{s}
+  {\begin{otherlanguage*}{french}%
+   \@restorepar\everypar{}\@endpefalse
+   \par
+   \IfBooleanT{#1}{\noindent}}
   {\par\end{otherlanguage*}}
+\makeatother
   
   \NewDocumentCommand{\hymnusantiquusrubrique}{m}{%
   \rubrique{Ad Completorium, tonus ut in Antiphonario, \normaltext{\pageref{#1}.}%
   }%
   }
   
-  %%for Mass booklets
-      \NewDocumentCommand{\texteparacol}{ +mm+m }{%
+ \NewDocumentCommand{\texteparacol}{ +mm+m }{%
     \smallskip% 
        \begin{paracol}{2}
            #1
